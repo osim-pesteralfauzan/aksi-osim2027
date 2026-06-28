@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AKSI - Aspirasi & Kreasi Santri</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.29/jspdf.plugin.autotable.min.js"></script>
+    
+    <style>
+        /* Animasi Mading Scroll Otomatis */
+        @keyframes scrollMading {
+            0% { transform: translateY(0); }
+            100% { transform: translateY(-50%); }
+        }
+        .mading-scroller {
+            animation: scrollMading 15s linear infinite;
+        }
+        .mading-scroller:hover {
+            animation-play-state: paused;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans min-h-screen flex flex-col">
+
+    <div id="splash-screen" class="fixed inset-0 bg-gradient-to-tr from-indigo-600 via-purple-600 to-pink-500 z-50 flex flex-col justify-center items-center text-white transition-opacity duration-1000">
+        <div class="text-center animate-bounce mb-4">
+            <i class="fa-solid fa-graduation-cap text-7xl md:text-9xl text-yellow-300 drop-shadow-lg"></i>
+        </div>
+        <h1 class="text-4xl md:text-6xl font-black tracking-wider mb-2 drop-shadow-md">WEB AKSI</h1>
+        <p class="text-lg md:text-xl font-medium tracking-wide text-indigo-100 mb-8">Aspirasi & Kreasi Santri</p>
+        
+        <div class="w-12 h-12 border-4 border-white border-t-transparent rounded-full animate-spin"></div>
+    </div>
+
+    <header class="bg-gradient-to-r from-indigo-700 to-purple-700 text-white shadow-lg sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-4 py-3 flex justify-between items-center">
+            <div class="flex items-center gap-3">
+                <div class="bg-white p-1 rounded-full w-12 h-12 flex items-center justify-center shadow-inner overflow-hidden">
+                    <img id="web-logo" src="logo.png.png" alt="Logo Pester MTs" class="object-cover w-full h-full">
+                </div>
+                <div>
+                    <h1 class="text-xl font-black tracking-tight flex items-center gap-2">AKSI <span class="text-xs bg-yellow-400 text-slate-900 px-2 py-0.5 rounded font-bold">OSIM</span></h1>
+                    <p class="text-xs text-indigo-200 font-medium">dari OSIM untuk santri</p>
+                </div>
+            </div>
+            
+            <div class="text-right hidden sm:block">
+                <span class="text-xs bg-indigo-800/60 border border-indigo-500/40 px-3 py-1 rounded-full text-indigo-100 font-semibold">Mts Pester</span>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 py-8 flex-grow w-full">
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+            <button onclick="switchTab('tab-aspirasi')" id="btn-tab-aspirasi" class="tab-btn bg-white hover:bg-indigo-50 p-4 rounded-xl shadow-sm border-2 border-indigo-600 font-bold text-indigo-600 transition flex flex-col items-center gap-2">
+                <i class="fa-solid fa-comments text-2xl"></i> Aspirasi
+            </button>
+            <button onclick="switchTab('tab-kreasi')" id="btn-tab-kreasi" class="tab-btn bg-white hover:bg-indigo-50 p-4 rounded-xl shadow-sm border-2 border-transparent font-bold text-slate-600 transition flex flex-col items-center gap-2">
+                <i class="fa-solid fa-lightbulb text-2xl"></i> Kreasi
+            </button>
+            <button onclick="switchTab('tab-recap')" id="btn-tab-recap" class="tab-btn bg-white hover:bg-indigo-50 p-4 rounded-xl shadow-sm border-2 border-transparent font-bold text-slate-600 transition flex flex-col items-center gap-2">
+                <i class="fa-solid fa-chart-pie text-2xl"></i> Recap Data
+            </button>
+            <button onclick="switchTab('tab-announcement')" id="btn-tab-announcement" class="tab-btn bg-white hover:bg-indigo-50 p-4 rounded-xl shadow-sm border-2 border-transparent font-bold text-slate-600 transition flex flex-col items-center gap-2">
+                <i class="fa-solid fa-bullhorn text-2xl"></i> Announcement
+            </button>
+        </div>
+
+        <section id="tab-aspirasi" class="tab-content bg-white p-6 rounded-2xl shadow-sm border border-slate-100">
+            <h2 class="text-2xl font-bold text-indigo-700 mb-4 flex items-center gap-2"><i class="fa-solid fa-comments"></i> Sampaikan Aspirasimu</h2>
+            <form id="form-aspirasi" onsubmit="submitForm(event, 'Aspirasi')" class="space-y-4">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-700 mb-1">Nama Pelapor</label>
+                        <input type="text" required name="nama" class="w-full border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-700 mb-1">Tanggal, Bulan, Tahun</label>
+                        <input type="date" required name="tanggal" class="w-full border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-700 mb-1">Kelas</label>
+                        <select required name="kelas" id="kelas-aspirasi" class="w-full border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-indigo-500 focus:outline-none"></select>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold text-slate-700 mb-1">Kotak Aspirasi</label>
+                    <textarea required name="isi" rows="4" placeholder="Ketik aspirasi atau saranmu untuk pondok di sini..." class="w-full border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-indigo-500 focus:outline-none"></textarea>
+                </div>
+                <button type="submit" class="w-full bg-gradient-to-r from-indigo-600 to-purple-600 text-white font-bold py-3 rounded-lg hover:from-indigo-700 hover:to-purple-700 transition transform active:scale-95 shadow-md">
+                    Suarakan AKSImu!!
+                </button>
+            </form>
+        </section>
+
+        <section id="tab-kreasi" class="tab-content hidden bg-white p-6 rounded-2xl shadow-sm border border-slate-100">
+            <h2 class="text-2xl font-bold text-purple-700 mb-4 flex items-center gap-2"><i class="fa-solid fa-lightbulb"></i> Tuangkan Kreasimu</h2>
+            <form id="form-kreasi" onsubmit="submitForm(event, 'Kreasi')" class="space-y-4">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-700 mb-1">Nama Pelapor</label>
+                        <input type="text" required name="nama" class="w-full border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-purple-500 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-700 mb-1">Tanggal, Bulan, Tahun</label>
+                        <input type="date" required name="tanggal" class="w-full border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-purple-500 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-700 mb-1">Kelas</label>
+                        <select required name="kelas" id="kelas-kreasi" class="w-full border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-purple-500 focus:outline-none"></select>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold text-slate-700 mb-1">Kotak Kreasi</label>
+                    <textarea required name="isi" rows="4" placeholder="Ketik ide kreasi, puisi, cerpen, atau karya tulis hebatmu di sini..." class="w-full border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-purple-500 focus:outline-none"></textarea>
+                </div>
+                <button type="submit" class="w-full bg-gradient-to-r from-purple-600 to-pink-600 text-white font-bold py-3 rounded-lg hover:from-purple-700 hover:to-pink-700 transition transform active:scale-95 shadow-md">
+                    Suarakan AKSImu!!
+                </button>
+            </form>
+        </section>
+
+        <section id="tab-recap" class="tab-content hidden bg-white p-6 rounded-2xl shadow-sm border border-slate-100">
+            <h2 class="text-2xl font-bold text-slate-800 mb-4 flex items-center gap-2"><i class="fa-solid fa-chart-pie text-indigo-600"></i> Rekapitulasi Data Web AKSI</h2>
+            
+            <div class="flex flex-wrap gap-2 mb-6 bg-slate-50 p-3 rounded-xl border border-slate-200">
+                <button onclick="filterRecap('all')" id="btn-filter-all" class="px-4 py-2 rounded-lg bg-indigo-600 text-white font-semibold text-sm">Semua Data</button>
+                <button onclick="filterRecap('Aspirasi')" id="btn-filter-aspirasi" class="px-4 py-2 rounded-lg bg-slate-200 text-slate-700 font-semibold text-sm hover:bg-slate-300">Hanya Aspirasi</button>
+                <button onclick="filterRecap('Kreasi')" id="btn-filter-kreasi" class="px-4 py-2 rounded-lg bg-slate-200 text-slate-700 font-semibold text-sm hover:bg-slate-300">Hanya Kreasi</button>
+                <div class="ml-auto flex gap-2 w-full md:w-auto">
+                    <button onclick="exportToExcel()" class="flex-1 md:flex-initial bg-emerald-600 text-white px-4 py-2 rounded-lg font-bold text-sm flex items-center justify-center gap-2 hover:bg-emerald-700"><i class="fa-solid fa-file-excel"></i> Export Excel</button>
+                    <button onclick="exportToPDF()" class="flex-1 md:flex-initial bg-rose-600 text-white px-4 py-2 rounded-lg font-bold text-sm flex items-center justify-center gap-2 hover:bg-rose-700"><i class="fa-solid fa-file-pdf"></i> Cetak PDF</button>
+                </div>
+            </div>
+
+            <div class="overflow-x-auto rounded-xl border border-slate-200 shadow-inner">
+                <table id="recap-table" class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="bg-slate-100 border-b border-slate-200 text-slate-700 font-bold text-sm">
+                            <th class="p-3">Kategori</th>
+                            <th class="p-3">Nama</th>
+                            <th class="p-3">Tanggal</th>
+                            <th class="p-3">Kelas</th>
+                            <th class="p-3">Isi Log</th>
+                        </tr>
+                    </thead>
+                    <tbody id="recap-tbody" class="divide-y divide-slate-100 text-sm">
+                        <tr>
+                            <td class="p-3"><span class="bg-indigo-100 text-indigo-700 px-2 py-0.5 rounded text-xs font-bold">Aspirasi</span></td>
+                            <td class="p-3 font-medium">Ahmad Fauzi</td>
+                            <td class="p-3 text-slate-500">2026-06-20</td>
+                            <td class="p-3 font-semibold">9A</td>
+                            <td class="p-3 text-slate-600">Mohon perbaikan fasilitas kipas angin di kelas 9A syukron.</td>
+                        </tr>
+                        <tr>
+                            <td class="p-3"><span class="bg-purple-100 text-purple-700 px-2 py-0.5 rounded text-xs font-bold">Kreasi</span></td>
+                            <td class="p-3 font-medium">Zahra Amira</td>
+                            <td class="p-3 text-slate-500">2026-06-25</td>
+                            <td class="p-3 font-semibold">8D</td>
+                            <td class="p-3 text-slate-600">Mengajukan mading bertema Kebersihan Sebagian dari Iman.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section id="tab-announcement" class="tab-content hidden">
+            <div id="admin-login-box" class="bg-white p-8 rounded-2xl shadow-md border border-slate-100 max-w-md mx-auto text-center">
+                <i class="fa-solid fa-lock text-4xl text-amber-500 mb-3"></i>
+                <h3 class="text-xl font-bold mb-1 text-slate-800">Menu Khusus Admin OSIM</h3>
+                <p class="text-sm text-slate-500 mb-6">Silakan masukkan akun pengurus untuk mengedit mading/pengumuman.</p>
+                <div class="space-y-3 text-left">
+                    <input type="text" id="admin-username" placeholder="Username Admin" class="w-full border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-amber-500 focus:outline-none">
+                    
+                    <div class="relative">
+                        <input type="password" id="admin-password" placeholder="Password Admin" class="w-full border border-slate-300 rounded-lg pl-3 pr-10 py-2 focus:ring-2 focus:ring-amber-500 focus:outline-none">
+                        <button type="button" onclick="togglePasswordVisibility()" class="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-500 hover:text-slate-700">
+                            <i id="password-toggle-icon" class="fa-solid fa-eye"></i>
+                        </button>
+                    </div>
+
+                    <button onclick="handleAdminLogin()" class="w-full bg-slate-900 text-white font-bold py-2 rounded-lg hover:bg-slate-800 transition">Masuk System</button>
+                </div>
+            </div>
+
+            <div id="mading-panel" class="hidden grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-100 h-fit">
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 class="font-bold text-lg text-slate-800">Tulis Pengumuman</h3>
+                        <button onclick="handleAdminLogout()" class="text-xs text-red-600 font-semibold hover:underline">Logout Admin</button>
+                    </div>
+                    <div class="space-y-3">
+                        <input type="text" id="mading-title" placeholder="Judul Pengumuman" class="w-full text-sm border border-slate-300 rounded-lg px-3 py-2">
+                        <textarea id="mading-text" rows="4" placeholder="Ketik pengumuman mading resmi di sini..." class="w-full text-sm border border-slate-300 rounded-lg px-3 py-2"></textarea>
+                        <button onclick="postAnnouncement()" class="w-full bg-amber-500 text-white font-bold py-2 text-sm rounded-lg hover:bg-amber-600 transition">Tempel di Mading</button>
+                    </div>
+                </div>
+
+                <div class="md:col-span-2 bg-gradient-to-br from-amber-50 to-orange-100 p-6 rounded-2xl border-4 border-amber-700 shadow-inner h-[400px] overflow-hidden relative">
+                    <div class="absolute inset-x-0 top-0 bg-amber-700 text-white text-center py-1 font-bold text-sm tracking-wider shadow z-10">
+                        <i class="fa-solid fa-thumbtack"></i> MADING DIGITAL OSIM
+                    </div>
+                    
+                    <div class="h-full pt-8 overflow-hidden relative">
+                        <div id="mading-box-scroller" class="mading-scroller space-y-4 py-4">
+                            <div class="bg-white p-4 rounded-xl shadow-sm border-l-4 border-amber-500">
+                                <h4 class="font-bold text-amber-800 text-base">Rapat Koordinasi Gebyar Muharram</h4>
+                                <p class="text-xs text-slate-400 mb-1">Diposting oleh Admin</p>
+                                <p class="text-sm text-slate-700">Diharapkan seluruh perwakilan ketua kelas 7, 8, dan 9 berkumpul di aula setelah ashar.</p>
+                            </div>
+                            <div class="bg-white p-4 rounded-xl shadow-sm border-l-4 border-purple-500">
+                                <h4 class="font-bold text-purple-800 text-base">Lomba Kebersihan Kamar Santri</h4>
+                                <p class="text-xs text-slate-400 mb-1">Diposting oleh Admin</p>
+                                <p class="text-sm text-slate-700">Penilaian harian kebersihan kamar dimulai minggu ini. Kamar terbaik mendapatkan hadiah dari Pengasuh.</p>
+                            </div>
+                            <div class="bg-white p-4 rounded-xl shadow-sm border-l-4 border-amber-500">
+                                <h4 class="font-bold text-amber-800 text-base">Rapat Koordinasi Gebyar Muharram</h4>
+                                <p class="text-xs text-slate-400 mb-1">Diposting oleh Admin</p>
+                                <p class="text-sm text-slate-700">Diharapkan seluruh perwakilan ketua kelas 7, 8, dan 9 berkumpul di aula setelah ashar.</p>
+                            </div>
+                            <div class="bg-white p-4 rounded-xl shadow-sm border-l-4 border-purple-500">
+                                <h4 class="font-bold text-purple-800 text-base">Lomba Kebersihan Kamar Santri</h4>
+                                <p class="text-xs text-slate-400 mb-1">Diposting oleh Admin</p>
+                                <p class="text-sm text-slate-700">Penilaian harian kebersihan kamar dimulai minggu ini. Kamar terbaik mendapatkan hadiah dari Pengasuh.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="bg-slate-900 text-slate-400 text-center py-4 text-xs mt-auto border-t border-slate-800">
+        &copy; 2026 OSIM Dev Team. Sistem Database Terintegrasi Cloud.
+    </footer>
+
+    <script>
+        // --- 閥 LINK DATABASE SPREADSHEET KAMU 閥 ---
+        const SPREADSHEET_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbwnK2e5atDXNVpfOOL-jrPvOLjUjU02vA-8lJts51cGhIe3vKcGrTM_jVDYDKIp-gKETw/exec"; 
+
+        let localDataStore = [
+            { kategori: 'Aspirasi', nama: 'Ahmad Fauzi', tanggal: '2026-06-20', kelas: '9A', isi: 'Mohon perbaikan fasilitas kipas angin di kelas 9A syukron.' },
+            { kategori: 'Kreasi', nama: 'Zahra Amira', tanggal: '2026-06-25', kelas: '8D', isi: 'Mengajukan mading bertema Kebersihan Sebagian dari Iman.' }
+        ];
+
+        window.addEventListener('DOMContentLoaded', () => {
+            generateClassOptions('kelas-aspirasi');
+            generateClassOptions('kelas-kreasi');
+            
+            setTimeout(() => {
+                const splash = document.getElementById('splash-screen');
+                splash.classList.add('opacity-0');
+                setTimeout(() => splash.remove(), 1000); 
+            }, 2500); 
+        });
+
+        function generateClassOptions(elementId) {
+            const select = document.getElementById(elementId);
+            const tings = ['7', '8', '9'];
+            const abjad = ['A', 'B', 'C', 'D', 'E'];
+            tings.forEach(t => {
+                abjad.forEach(a => {
+                    let opt = document.createElement('option');
+                    opt.value = `${t}${a}`;
+                    opt.textContent = `Kelas ${t}${a}`;
+                    select.appendChild(opt);
+                });
+            });
+        }
+
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('border-indigo-600', 'text-indigo-600');
+                btn.classList.add('border-transparent', 'text-slate-600');
+            });
+
+            document.getElementById(tabId).classList.remove('hidden');
+            const activeBtn = document.getElementById(`btn-${tabId}`);
+            activeBtn.classList.remove('border-transparent', 'text-slate-600');
+            activeBtn.classList.add('border-indigo-600', 'text-indigo-600');
+        }
+
+        function submitForm(event, kategori) {
+            event.preventDefault();
+            const form = event.target;
+            const formData = new FormData(form);
+            
+            const dataObj = {
+                kategori: kategori,
+                nama: formData.get('nama'),
+                tanggal: formData.get('tanggal'),
+                kelas: formData.get('kelas'),
+                isi: formData.get('isi')
+            };
+
+            localDataStore.push(dataObj);
+            renderTable(localDataStore);
+
+            fetch(SPREADSHEET_WEB_APP_URL, {
+                method: 'POST',
+                mode: 'no-cors',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(dataObj)
+            })
+            .then(() => console.log("Data tersinkronisasi ke Google Sheet."))
+            .catch(err => console.error("Koneksi gagal: ", err));
+
+            alert(`Alhamdulillah, data ${kategori} berhasil dikirim!`);
+            form.reset();
+        }
+
+        function renderTable(dataArray) {
+            const tbody = document.getElementById('recap-tbody');
+            tbody.innerHTML = '';
+            dataArray.forEach(item => {
+                const badgeColor = item.kategori === 'Aspirasi' ? 'bg-indigo-100 text-indigo-700' : 'bg-purple-100 text-purple-700';
+                tbody.innerHTML += `
+                    <tr>
+                        <td class="p-3"><span class="${badgeColor} px-2 py-0.5 rounded text-xs font-bold">${item.kategori}</span></td>
+                        <td class="p-3 font-medium">${item.nama}</td>
+                        <td class="p-3 text-slate-500">${item.tanggal}</td>
+                        <td class="p-3 font-semibold">${item.kelas}</td>
+                        <td class="p-3 text-slate-600">${item.isi}</td>
+                    </tr>
+                `;
+            });
+        }
+
+        function filterRecap(type) {
+            const btns = ['all', 'aspirasi', 'kreasi'];
+            btns.forEach(b => {
+                const btn = document.getElementById(`btn-filter-${b}`);
+                btn.className = "px-4 py-2 rounded-lg bg-slate-200 text-slate-700 font-semibold text-sm hover:bg-slate-300";
+            });
+            
+            const currentBtn = document.getElementById(`btn-filter-${type.toLowerCase()}`);
+            currentBtn.className = "px-4 py-2 rounded-lg bg-indigo-600 text-white font-semibold text-sm";
+
+            if(type === 'all') {
+                renderTable(localDataStore);
+            } else {
+                const filtered = localDataStore.filter(d => d.kategori === type);
+                renderTable(filtered);
+            }
+        }
+
+        function exportToExcel() {
+            const worksheet = XLSX.utils.json_to_sheet(localDataStore);
+            const workbook = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(workbook, worksheet, "Data AKSI");
+            XLSX.writeFile(workbook, "Rekap_Data_AKSI_Santri.xlsx");
+        }
+
+        document.jsPDF = window.jspdf.jsPDF;
+        function exportToPDF() {
+            const doc = new jsPDF();
+            doc.text("Rekap Laporan Web AKSI (Aspirasi & Kreasi Santri)", 14, 15);
+            const rows = localDataStore.map(d => [d.kategori, d.nama, d.tanggal, d.kelas, d.isi]);
+            doc.autoTable({
+                head: [['Kategori', 'Nama', 'Tanggal', 'Kelas', 'Isi']],
+                body: rows,
+                startY: 22
+            });
+            doc.save("Rekap_Data_AKSI_Santri.pdf");
+        }
+
+        const ADMIN_CREDENTIALS = { user: "osim_admin", pass: "santrihebat2026" };
+
+        function handleAdminLogin() {
+            const u = document.getElementById('admin-username').value.trim();
+            const p = document.getElementById('admin-password').value.trim();
+
+            if (u === ADMIN_CREDENTIALS.user && p === ADMIN_CREDENTIALS.pass) {
+                document.getElementById('admin-login-box').classList.add('hidden');
+                document.getElementById('mading-panel').classList.remove('hidden');
+            } else {
+                alert("Username atau Sandi Admin Salah!");
+            }
+        }
+
+        function handleAdminLogout() {
+            document.getElementById('admin-username').value = "";
+            document.getElementById('admin-password').value = "";
+            document.getElementById('mading-panel').classList.add('hidden');
+            document.getElementById('admin-login-box').classList.remove('hidden');
+        }
+
+        function togglePasswordVisibility() {
+            const passwordInput = document.getElementById('admin-password');
+            const toggleIcon = document.getElementById('password-toggle-icon');
+            
+            if (passwordInput.type === 'password') {
+                passwordInput.type = 'text';
+                toggleIcon.classList.remove('fa-eye');
+                toggleIcon.classList.add('fa-eye-slash');
+            } else {
+                passwordInput.type = 'password';
+                toggleIcon.classList.remove('fa-eye-slash');
+                toggleIcon.classList.add('fa-eye');
+            }
+        }
+
+        function postAnnouncement() {
+            const title = document.getElementById('mading-title').value;
+            const text = document.getElementById('mading-text').value;
+
+            if(!title || !text) return alert("Lengkapi data mading!");
+
+            const scroller = document.getElementById('mading-box-scroller');
+            const newPostHtml = `
+                <div class="bg-white p-4 rounded-xl shadow-sm border-l-4 border-orange-500">
+                    <h4 class="font-bold text-orange-800 text-base">${title}</h4>
+                    <p class="text-xs text-slate-400 mb-1">Diposting oleh Admin</p>
+                    <p class="text-sm text-slate-700">${text}</p>
+                </div>
+            `;
+            scroller.innerHTML = newPostHtml + scroller.innerHTML;
+            
+            document.getElementById('mading-title').value = "";
+            document.getElementById('mading-text').value = "";
+            alert("Pengumuman berhasil ditempel!");
+        }
+    </script>
+</body>
+</html>
